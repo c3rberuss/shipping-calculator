@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { catalog, rates } from '../data/index.js';
 import { quoteAll } from '../engine/index.js';
 import type { QuoteInput } from '../engine/types.js';
-import { inputPrompt, renderResults } from './render.js';
+import { inputPrompt, renderHistory, renderResults } from './render.js';
 
 /**
  * El renderizado se prueba sobre la cadena HTML, sin navegador. No sustituye
@@ -201,5 +201,37 @@ describe('renderResults', () => {
 
     expect(html).not.toContain('<img src=x');
     expect(html).toContain('&lt;img src=x');
+  });
+
+  /** Segunda capa: aunque la validacion de entrada falle, el render escapa. */
+  it('escapa un modo desconocido y un peso que no es numero', () => {
+    const P = '<img src=x onerror=alert(1)>';
+    const result = quote();
+    result.offers[0]!.mode = P as never;
+    result.offers[0]!.breakdown.billableWeightLb = P as never;
+    const html = renderResults(result);
+
+    expect(html).not.toContain('<img src=x');
+  });
+});
+
+describe('renderHistory', () => {
+  it('escapa un modo desconocido aunque venga del almacenamiento', () => {
+    const html = renderHistory(
+      [
+        {
+          id: 'a',
+          weightLb: 1,
+          declaredValueUsd: 1,
+          categoryId: null,
+          categoryLabel: null,
+          savedAt: 0,
+          cheapest: { providerName: 'X', mode: '<img src=x>' as never, totalUsd: 1 },
+        },
+      ],
+      0,
+    );
+
+    expect(html).not.toContain('<img src=x');
   });
 });

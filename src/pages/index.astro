@@ -36,19 +36,31 @@ const canonical = Astro.site ? new URL(home, Astro.site).href : null;
     <a class="skip-link" href="#formulario">Ir al formulario</a>
 
     <header class="site-header">
-      <h1>Comparador de envíos</h1>
-      <p class="tagline">
-        Estados Unidos a El Salvador. Una sola consulta en vez de tres.
-      </p>
+      <span class="site-header__mark" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" /><path d="M3 7.5 12 12l9-4.5M12 12v9" />
+        </svg>
+      </span>
+      <div>
+        <h1>Comparador de envíos</h1>
+        <p class="tagline">
+          Estados Unidos a El Salvador. Una sola consulta en vez de tres.
+        </p>
+      </div>
     </header>
 
     <p class="disclaimer" role="note">
-      <strong>Estos montos son estimaciones y no son vinculantes.</strong> El precio
-      final lo determina cada proveedor, y sus tarifas pueden cambiar sin aviso.
-      Este sitio es independiente y no está afiliado, patrocinado ni avalado por
-      Quickbox, Shop USA ni Buyex; los nombres se usan solo para identificar de
-      quién es cada cotización. Confirmá siempre en el cotizador oficial antes de
-      decidir.
+      <svg class="icon disclaimer__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />
+      </svg>
+      <span>
+        <strong>Estos montos son estimaciones y no son vinculantes.</strong>{' '}
+        <span class="disclaimer__more">El precio final lo determina cada proveedor,
+        y sus tarifas pueden cambiar sin aviso. Este sitio es independiente y no
+        está afiliado, patrocinado ni avalado por Quickbox, Shop USA ni Buyex; los
+        nombres se usan solo para identificar de quién es cada cotización.
+        Confirmá siempre en el cotizador oficial antes de decidir.</span>
+      </span>
     </p>
 
     <main>
@@ -112,7 +124,10 @@ const canonical = Astro.site ? new URL(home, Astro.site).href : null;
               id="categoria-limpiar"
               class="combo__clear"
               aria-label="Limpiar categoría"
-              hidden>&times;</button
+              hidden
+              ><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"
+                ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg
+              ></button
             >
             <ul id="categoria-lista" class="combo__list" role="listbox" hidden>
             </ul>
@@ -145,6 +160,22 @@ const canonical = Astro.site ? new URL(home, Astro.site).href : null;
       import { initApp } from '../ui/app.js';
 
       initApp();
+
+      // Al cambiar el tema del sistema, cada transicion de color se dispararia
+      // a la vez y el cambio se veria corrido. Se apagan las transiciones,
+      // se fuerza el recalculo de estilos y se restauran tras el siguiente cuadro.
+      // Es una clase y no un <style> inyectado porque la CSP bloquea estilos
+      // inline sin hash.
+      const root = document.documentElement;
+      window
+        .matchMedia('(prefers-color-scheme: dark)')
+        .addEventListener('change', () => {
+          root.classList.add('no-transitions');
+          void document.body.offsetHeight;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => root.classList.remove('no-transitions'));
+          });
+        });
     </script>
 
   </body>

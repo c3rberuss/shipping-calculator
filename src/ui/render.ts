@@ -19,8 +19,34 @@ import {
 } from './format.js';
 import type { HistoryEntry } from './history.js';
 
+/**
+ * Iconos de trazo en una grilla de 24px. Usan `currentColor` para que el
+ * color salga del estado CSS, y el trazo se fija en pixeles reales desde la
+ * hoja de estilos (`vector-effect`), no en unidades de la grilla.
+ */
+const ICON_PATHS = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  external: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  package:
+    '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+} as const;
+
+export function icon(name: keyof typeof ICON_PATHS, extraClass = ''): string {
+  const cls = extraClass ? `icon ${extraClass}` : 'icon';
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICON_PATHS[name]}</svg>`;
+}
+
+/** Etiqueta legible del modo; un valor desconocido se escapa en vez de pintarse. */
+function modeLabel(mode: string): string {
+  return MODE_LABEL[mode] ?? escapeHtml(String(mode));
+}
+
 export function emptyState(message: string): string {
-  return `<p class="empty">${escapeHtml(message)}</p>`;
+  return `<p class="empty">${icon('package', 'empty__icon')}<span>${escapeHtml(
+    message,
+  )}</span></p>`;
 }
 
 /** Mensaje de estado inicial, o `null` si la entrada ya permite cotizar. */
@@ -40,7 +66,7 @@ export function inputPrompt(
 export function breakdownRows(offer: Offer): string {
   const b = offer.breakdown;
   const rows: Array<[string, string]> = [
-    ['Peso facturable', `${weight(b.billableWeightLb)} a ${money(b.ratePerLbUsd)}/lb`],
+    ['Peso facturable', `${escapeHtml(weight(b.billableWeightLb))} a ${money(b.ratePerLbUsd)}/lb`],
     ['Flete', money(b.freightUsd)],
   ];
 
@@ -90,7 +116,7 @@ export function offerCard(
     : '';
 
   const badge = options.cheapest
-    ? `<span class="badge">Más barato${
+    ? `<span class="badge">${icon('check')}Más barato${
         options.savingUsd > 0 ? ` · ahorrás ${money(options.savingUsd)}` : ''
       }</span>`
     : offer.subscription
@@ -117,14 +143,16 @@ export function offerCard(
     <summary>
       <div class="offer__head">
         <div class="offer__id">
-          ${badge}
+          ${badge ? `<span class="badge-row">${badge}</span>` : ''}
           <h3>${escapeHtml(offer.providerName)}</h3>
-          <span class="offer__mode">${MODE_LABEL[offer.mode] ?? offer.mode}</span>
+          <span class="offer__mode">${modeLabel(offer.mode)}</span>
           ${transit}
         </div>
         <strong class="offer__total">${money(offer.totalUsd)}</strong>
       </div>
-      <span class="offer__toggle" aria-hidden="true">Ver desglose</span>
+      <span class="offer__toggle" aria-hidden="true"><span class="offer__toggle-show">Ver desglose</span><span class="offer__toggle-hide">Ocultar desglose</span>${icon(
+        'chevron',
+      )}</span>
     </summary>
     ${subscription}
     <dl class="breakdown">${breakdownRows(offer)}</dl>
@@ -132,7 +160,7 @@ export function offerCard(
   </details>
   <footer class="offer__foot">
     <span>Tarifas verificadas el ${isoDateToLocal(offer.ratesVerifiedAt)}</span>
-    <a href="${escapeHtml(offer.officialQuoterUrl)}" target="_blank" rel="noopener noreferrer">Confirmar en su cotizador</a>
+    ${externalLink(offer.officialQuoterUrl, 'Confirmar en su cotizador')}
   </footer>
 </article>`;
 }
@@ -143,9 +171,9 @@ export function pendingCard(providerName: string, mode: string): string {
   <div class="offer__head">
     <div class="offer__id">
       <h3>${escapeHtml(providerName)}</h3>
-      <span class="offer__mode">${MODE_LABEL[mode] ?? mode}</span>
+      <span class="offer__mode">${modeLabel(mode)}</span>
     </div>
-    <span class="offer__total offer__total--none">Consultando…</span>
+    <span class="offer__total offer__total--none"><span class="spinner" aria-hidden="true"></span>Consultando…</span>
   </div>
   <p class="offer__reason">Quickbox calcula en su propio servidor, así que esta tarjeta se completa al llegar su respuesta.</p>
 </article>`;
@@ -156,15 +184,24 @@ export function unavailableCard(offer: UnavailableOffer): string {
   <div class="offer__head">
     <div class="offer__id">
       <h3>${escapeHtml(offer.providerName)}</h3>
-      <span class="offer__mode">${MODE_LABEL[offer.mode] ?? offer.mode}</span>
+      <span class="offer__mode">${modeLabel(offer.mode)}</span>
     </div>
     <span class="offer__total offer__total--none">No disponible</span>
   </div>
   <p class="offer__reason">${escapeHtml(offer.detail)}</p>
   <footer class="offer__foot">
-    <a href="${escapeHtml(offer.officialQuoterUrl)}" target="_blank" rel="noopener noreferrer">Ver su cotizador</a>
+    ${externalLink(offer.officialQuoterUrl, 'Ver su cotizador')}
   </footer>
 </article>`;
+}
+
+/** Enlace a un sitio de terceros: abre en otra pestaña y lo anuncia. */
+function externalLink(url: string, label: string): string {
+  return `<a href="${escapeHtml(
+    url,
+  )}" class="ext-link" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}${icon(
+    'external',
+  )}<span class="sr-only"> (abre en otra pestaña)</span></a>`;
 }
 
 export interface RenderOptions {
@@ -288,11 +325,11 @@ export function renderHistory(entries: HistoryEntry[], nowMs: number): string {
 
       return `<li class="history__item">
   <button type="button" class="history__load" data-id="${escapeHtml(e.id)}">
-    <span class="history__inputs">${weight(e.weightLb)} · ${money(
+    <span class="history__inputs">${escapeHtml(weight(e.weightLb))} · ${money(
       e.declaredValueUsd,
     )}${categoria}</span>
     <span class="history__best">${escapeHtml(e.cheapest.providerName)} ${
-      MODE_LABEL[e.cheapest.mode] ?? e.cheapest.mode
+      modeLabel(e.cheapest.mode)
     } · ${money(e.cheapest.totalUsd)}</span>
     <span class="history__when">${escapeHtml(
       relativeTime(e.savedAt, nowMs),
@@ -300,7 +337,7 @@ export function renderHistory(entries: HistoryEntry[], nowMs: number): string {
   </button>
   <button type="button" class="history__remove" data-remove="${escapeHtml(
     e.id,
-  )}" aria-label="Quitar del historial">&times;</button>
+  )}" aria-label="Quitar del historial">${icon('close')}</button>
 </li>`;
     })
     .join('');

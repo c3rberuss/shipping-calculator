@@ -1,33 +1,71 @@
+/*
+ * Tipografia del sistema a proposito: una fuente de Google Fonts haria una
+ * peticion a un tercero, y el pie del sitio promete que nada sale del
+ * navegador salvo la consulta a Quickbox.
+ */
 :root {
   color-scheme: light dark;
 
-  --bg: #f6f7f9;
+  --bg: #f4f6f9;
   --surface: #ffffff;
-  --surface-alt: #f0f2f5;
-  --border: #dfe3e8;
-  --text: #16191d;
-  --text-muted: #5c6672;
+  --surface-alt: #f0f3f7;
+  --surface-hover: #f7f9fb;
+  --border: #dde3ea;
+  --text: #14181d;
+  --text-muted: #566270;
   --accent: #0e4e94;
-  --accent-soft: #e6eef8;
+  --accent-soft: #e7eef8;
+  --accent-ring: color-mix(in oklch, var(--accent) 35%, transparent);
   --good: #0f7a4a;
-  --good-soft: #e3f4eb;
+  --good-soft: #e2f3ea;
   --warn: #8a6100;
-  --radius: 12px;
+  --warn-soft: #fbf2d9;
+
+  /* Elevacion: un anillo de 1px, algo de despegue y profundidad ambiente. */
+  --shadow-border:
+    0 0 0 1px oklch(0 0 0 / 0.06),
+    0 1px 2px -1px oklch(0 0 0 / 0.06),
+    0 2px 4px 0 oklch(0 0 0 / 0.04);
+  --shadow-border-hover:
+    0 0 0 1px oklch(0 0 0 / 0.08),
+    0 1px 2px -1px oklch(0 0 0 / 0.08),
+    0 2px 4px 0 oklch(0 0 0 / 0.06);
+  --shadow-raised:
+    0 1px 2px -1px oklch(0 0 0 / 0.08),
+    0 8px 24px -6px oklch(0 0 0 / 0.12);
+  --shadow-pop:
+    0 0 0 1px oklch(0 0 0 / 0.06),
+    0 4px 8px -2px oklch(0 0 0 / 0.08),
+    0 16px 32px -8px oklch(0 0 0 / 0.16);
+
+  --radius: 14px;
+  --radius-control: 10px;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #101317;
-    --surface: #181c22;
-    --surface-alt: #1f242b;
+    --bg: #0e1115;
+    --surface: #171b21;
+    --surface-alt: #1e232a;
+    --surface-hover: #1b2026;
     --border: #2b323a;
     --text: #eceff3;
-    --text-muted: #9aa5b1;
+    --text-muted: #9ca7b3;
     --accent: #7fb0e8;
-    --accent-soft: #16273c;
+    --accent-soft: #15263a;
     --good: #5fd39b;
-    --good-soft: #12291f;
+    --good-soft: #11281e;
     --warn: #e5b95c;
+    --warn-soft: #2a2213;
+
+    /* Las sombras de profundidad no se ven sobre fondo oscuro: queda el anillo. */
+    --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
+    --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+    --shadow-raised: 0 0 0 1px oklch(1 0 0 / 0.08);
+    --shadow-pop:
+      0 0 0 1px oklch(1 0 0 / 0.1),
+      0 16px 32px -8px oklch(0 0 0 / 0.5);
   }
 }
 
@@ -46,6 +84,8 @@ body {
     'Segoe UI',
     sans-serif;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 main,
@@ -54,6 +94,20 @@ main,
 .disclaimer {
   max-width: 46rem;
   margin-inline: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip-link {
@@ -70,25 +124,80 @@ main,
   z-index: 10;
 }
 
+/* --- Iconos -------------------------------------------------------- */
+
+/*
+ * El trazo se mide en pixeles reales: 2px junto a texto seminegrita, 1.5px
+ * junto a texto regular. Sin `non-scaling-stroke` un icono de 24px dibujado
+ * a 16px pintaria 1.33px.
+ */
+.icon {
+  flex-shrink: 0;
+  width: 1.15em;
+  height: 1.15em;
+  stroke-width: 2;
+}
+.icon * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* --- Encabezado ---------------------------------------------------- */
+
 .site-header {
-  padding: 2.5rem 0 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 2.5rem 0 1.25rem;
+}
+.site-header__mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 1.5rem;
 }
 .site-header h1 {
   margin: 0;
-  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+  line-height: 1.15;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 .tagline {
-  margin: 0.35rem 0 0;
+  margin: 0.25rem 0 0;
   color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+/* En la pagina 404 el encabezado no lleva marca. */
+.site-header:not(:has(.site-header__mark)) {
+  display: block;
 }
 
 .disclaimer {
-  margin: 0 auto 1.75rem;
-  padding: 0.75rem 1rem;
+  display: flex;
+  gap: 0.65rem;
+  margin: 0 auto 1.5rem;
+  padding: 0.8rem 1rem;
   background: var(--accent-soft);
   border-radius: var(--radius);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+.disclaimer__icon {
+  margin-top: 0.1em;
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+.disclaimer__icon * {
+  stroke-width: 1.5;
+}
+.disclaimer__more {
+  color: var(--text-muted);
 }
 
 /* --- Formulario --------------------------------------------------- */
@@ -99,8 +208,9 @@ main,
   grid-template-columns: 1fr 1fr;
   padding: 1.25rem;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius);
+  box-shadow: var(--shadow-border);
 }
 .field--combo {
   grid-column: 1 / -1;
@@ -114,7 +224,7 @@ main,
 
 label {
   display: block;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.4rem;
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -122,26 +232,37 @@ label {
   color: var(--text-muted);
 }
 
+.input-wrap,
+.combo input {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  transition-property: border-color, box-shadow, background-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+.input-wrap:focus-within,
+.combo input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
 .input-wrap {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0 0.75rem;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
-.input-wrap:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  padding: 0 0.85rem;
 }
 .input-wrap input {
   flex: 1;
   width: 100%;
-  padding: 0.7rem 0;
+  min-height: 2.875rem;
+  padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
+  font: inherit;
   font-size: 1.05rem;
   font-variant-numeric: tabular-nums;
 }
@@ -155,9 +276,10 @@ label {
 }
 
 .hint {
-  margin: 0.35rem 0 0;
-  font-size: 0.78rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.8125rem;
   color: var(--text-muted);
+  text-wrap: pretty;
 }
 
 /* --- Combobox ----------------------------------------------------- */
@@ -167,56 +289,73 @@ label {
 }
 .combo input {
   width: 100%;
-  padding: 0.7rem 2.25rem 0.7rem 0.75rem;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  min-height: 3rem;
+  padding: 0.7rem 2.75rem 0.7rem 0.85rem;
   color: inherit;
+  font: inherit;
   font-size: 1.05rem;
 }
 .combo input:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
 }
+
 .combo__clear {
   position: absolute;
   top: 50%;
-  right: 0.5rem;
+  right: 0.55rem;
   translate: 0 -50%;
+  display: grid;
+  place-items: center;
   width: 1.75rem;
   height: 1.75rem;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: var(--border);
   color: var(--text);
-  font-size: 1.1rem;
-  line-height: 1;
+  font-size: 0.95rem;
   cursor: pointer;
+  transition-property: background-color, scale;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
 }
+.combo__clear[hidden] {
+  display: none;
+}
+/* El circulo es de 28px; el area tactil llega a 44px. */
+.combo__clear::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.combo__clear:not(:disabled):active {
+  scale: 0.96;
+}
+
 .combo__list {
   position: absolute;
   z-index: 5;
-  top: calc(100% + 0.25rem);
+  top: calc(100% + 0.35rem);
   left: 0;
   right: 0;
   max-height: 16rem;
   margin: 0;
   padding: 0.25rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: 0 12px 28px rgb(0 0 0 / 0.16);
+  border: 1px solid transparent;
+  /* Concentrico: 7px de la opcion + 4px de relleno + 1px de borde. */
+  border-radius: 12px;
+  box-shadow: var(--shadow-pop);
 }
 .combo__list li {
-  padding: 0.55rem 0.65rem;
+  padding: 0.6rem 0.7rem;
   border-radius: 7px;
   cursor: pointer;
 }
-.combo__list li.is-active,
-.combo__list li:hover {
+.combo__list li.is-active {
   background: var(--accent-soft);
 }
 
@@ -228,7 +367,7 @@ label {
 .results__title,
 .results__subtitle {
   margin: 0 0 0.85rem;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -237,35 +376,65 @@ label {
 .results__subtitle {
   margin-top: 2rem;
 }
+.results__applied {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
 
 .empty {
-  padding: 2.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 2.5rem 1.25rem;
   text-align: center;
   color: var(--text-muted);
   background: var(--surface);
   border: 1px dashed var(--border);
   border-radius: var(--radius);
+  text-wrap: balance;
 }
+.empty__icon {
+  font-size: 1.75rem;
+  color: var(--accent);
+  opacity: 0.85;
+}
+.empty__icon * {
+  stroke-width: 1.5;
+}
+
+/* --- Tarjetas de oferta ------------------------------------------- */
 
 .offer {
   margin-bottom: 0.85rem;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid transparent;
   border-radius: var(--radius);
+  box-shadow: var(--shadow-border);
   overflow: hidden;
+  transition-property: box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
 }
 .offer--cheapest {
-  border-color: var(--good);
-  box-shadow: 0 0 0 1px var(--good);
-}
-.offer--unavailable {
-  opacity: 0.72;
+  box-shadow:
+    0 0 0 2px var(--good),
+    var(--shadow-raised);
 }
 
 .offer summary {
   padding: 1rem 1.15rem;
   cursor: pointer;
   list-style: none;
+  transition-property: background-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
 }
 .offer summary::-webkit-details-marker {
   display: none;
@@ -273,6 +442,7 @@ label {
 .offer summary:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
+  border-radius: var(--radius);
 }
 
 .offer__head {
@@ -281,57 +451,103 @@ label {
   justify-content: space-between;
   gap: 1rem;
 }
-.offer--unavailable .offer__head {
-  padding: 1rem 1.15rem 0;
-}
 
 .offer__id {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem 0.5rem;
 }
 .offer__id h3 {
   margin: 0;
   font-size: 1.1rem;
+  line-height: 1.3;
 }
 .offer__mode,
 .offer__transit {
-  padding: 0.15rem 0.5rem;
+  padding: 0.15rem 0.55rem;
   background: var(--surface-alt);
   border-radius: 999px;
   font-size: 0.75rem;
   color: var(--text-muted);
+  white-space: nowrap;
 }
+.offer__transit abbr {
+  text-decoration: none;
+  opacity: 0.75;
+}
+
 .badge {
-  flex-basis: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.15rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.45rem;
+  background: var(--good-soft);
+  border-radius: 999px;
   color: var(--good);
   font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
+}
+.badge .icon * {
+  stroke-width: 2.5;
+}
+.badge--subscription {
+  padding-left: 0.6rem;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+/* La insignia ocupa su propia linea sobre el nombre, sin estirar la pastilla. */
+.badge-row {
+  flex-basis: 100%;
+  display: flex;
 }
 
 .offer__total {
   font-size: 1.5rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+  line-height: 1.2;
   white-space: nowrap;
 }
+.offer--cheapest .offer__total {
+  color: var(--good);
+}
 .offer__total--none {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-size: 0.95rem;
-  font-weight: 400;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--text-muted);
 }
 
 .offer__toggle {
-  display: inline-block;
-  margin-top: 0.5rem;
-  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.6rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--accent);
 }
-.offer details[open] .offer__toggle {
+.offer__toggle .icon {
+  transition-property: rotate;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+}
+.offer__toggle-hide,
+details[open] .offer__toggle-show {
   display: none;
+}
+details[open] .offer__toggle-hide {
+  display: inline;
+}
+details[open] .offer__toggle .icon {
+  rotate: 180deg;
 }
 
 .breakdown {
@@ -343,7 +559,7 @@ label {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.35rem 0;
+  padding: 0.4rem 0;
   border-top: 1px solid var(--border);
 }
 .breakdown dt {
@@ -352,12 +568,18 @@ label {
 .breakdown dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.breakdown .row:last-child dt,
+.breakdown .row:last-child dd {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .notes {
   margin: 0.5rem 1.15rem 0;
   padding-left: 1.1rem;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 .notes li {
@@ -366,40 +588,100 @@ label {
 
 .offer__reason {
   margin: 0.5rem 1.15rem 0;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--warn);
+}
+
+.offer__subscription {
+  margin: 0 1.15rem 0.75rem;
+  padding: 0.65rem 0.8rem;
+  background: var(--warn-soft);
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
 .offer__foot {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem 1rem;
   justify-content: space-between;
   margin-top: 0.85rem;
   padding: 0.7rem 1.15rem;
   background: var(--surface-alt);
   border-top: 1px solid var(--border);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
-.offer__foot a {
-  color: var(--accent);
-}
 
-.site-footer {
-  margin-top: 3rem;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.results__applied {
-  display: block;
-  margin-top: 0.2rem;
+.ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
   color: var(--accent);
   font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklch, currentColor 40%, transparent);
+  transition-property: text-decoration-color;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+.ext-link .icon {
+  font-size: 0.9em;
+}
+
+/* Sin cotizacion: superficie hundida en vez de opacidad, que bajaria el
+   contraste del texto por debajo de 4.5:1. */
+.offer--unavailable {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  box-shadow: none;
+}
+.offer--unavailable .offer__head {
+  padding: 1rem 1.15rem 0;
+}
+.offer--unavailable h3 {
+  color: var(--text-muted);
+}
+.offer--unavailable .offer__foot {
+  background: transparent;
+}
+
+/* Tarjeta de un proveedor que se consulta en vivo y aún no respondió. */
+.offer--pending {
+  border: 1px dashed var(--border);
+  box-shadow: none;
+}
+.offer--pending .offer__head {
+  padding: 1rem 1.15rem 0;
+}
+.offer--pending .offer__total--none {
+  color: var(--accent);
+}
+.offer--pending .offer__reason {
+  padding-bottom: 0.9rem;
+  color: var(--text-muted);
+}
+
+.spinner {
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 2px solid var(--accent-ring);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spin 800ms linear infinite;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
 }
 
 /* --- Historial ------------------------------------------------------ */
@@ -423,25 +705,27 @@ label {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.35rem 0.75rem;
-  padding: 0.7rem 0.9rem;
+  min-height: 2.75rem;
+  padding: 0.7rem 0.95rem;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-border);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
-}
-.history__load:hover {
-  border-color: var(--accent);
+  transition-property: box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
 }
 .history__load:focus-visible {
-  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 
 .history__inputs {
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .history__best {
   color: var(--good);
@@ -449,69 +733,107 @@ label {
 }
 .history__when {
   margin-left: auto;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
 .history__remove {
-  width: 2.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  padding: 0;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-border);
   color: var(--text-muted);
-  font-size: 1.1rem;
-  line-height: 1;
+  font-size: 1.05rem;
   cursor: pointer;
+  transition-property: box-shadow, color, scale;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
 }
-.history__remove:hover {
-  border-color: var(--accent);
-  color: var(--text);
+.history__remove:not(:disabled):active {
+  scale: 0.96;
 }
 
 .history__clear {
-  margin-top: 0.35rem;
+  margin: 0.35rem 0 0 -0.7rem;
+  min-height: 2.75rem;
   padding: 0.4rem 0.7rem;
   background: transparent;
   border: 0;
+  border-radius: 8px;
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
+  transition-property: color, scale;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
 }
-.history__clear:hover {
-  color: var(--text);
-}
-
-/* Tarjeta de un proveedor que se consulta en vivo y aún no respondió. */
-.offer--pending {
-  border-style: dashed;
-}
-.offer--pending .offer__head {
-  padding: 1rem 1.15rem 0;
-}
-.offer--pending .offer__total--none {
-  color: var(--accent);
-}
-.offer--pending .offer__reason {
-  padding-bottom: 0.9rem;
-  color: var(--text-muted);
+.history__clear:not(:disabled):active {
+  scale: 0.96;
 }
 
-.badge--subscription {
-  color: var(--warn);
-}
+/* --- Pie ------------------------------------------------------------ */
 
-.offer__subscription {
-  margin: 0 1.15rem 0.5rem;
-  padding: 0.6rem 0.75rem;
-  background: var(--surface-alt);
-  border-radius: 8px;
+.site-footer {
+  margin-top: 3rem;
   font-size: 0.8rem;
-  line-height: 1.45;
+  color: var(--text-muted);
+  text-align: center;
+  text-wrap: pretty;
 }
 
-.offer__transit abbr {
-  text-decoration: none;
-  opacity: 0.75;
+/* --- Hover ---------------------------------------------------------- */
+
+/* Solo con puntero que de verdad pasa por encima: en pantallas tactiles
+   `:hover` se queda pegado despues del toque y parece una seleccion. */
+@media (hover: hover) {
+  .combo__clear:hover {
+    background: color-mix(in oklch, var(--border) 70%, var(--text-muted));
+  }
+  .combo__list li:hover {
+    background: var(--accent-soft);
+  }
+  .offer summary:hover {
+    background: var(--surface-hover);
+  }
+  .ext-link:hover {
+    text-decoration-color: currentColor;
+  }
+  .history__load:hover,
+  .history__remove:hover {
+    box-shadow: var(--shadow-border-hover);
+  }
+  .history__remove:hover,
+  .history__clear:hover {
+    color: var(--text);
+  }
+}
+
+/* La pone un script mientras cambia el tema del sistema. */
+.no-transitions *,
+.no-transitions *::before,
+.no-transitions *::after {
+  transition: none !important;
+}
+
+/* --- Movimiento reducido ------------------------------------------- */
+
+/* La escala al presionar y el giro del chevron son movimiento: sin
+   preferencia explicita se quedan, con `reduce` se apagan. El cambio de
+   texto y de color sigue comunicando el estado. */
+@media (prefers-reduced-motion: reduce) {
+  .combo__clear:not(:disabled):active,
+  .history__remove:not(:disabled):active,
+  .history__clear:not(:disabled):active {
+    scale: none;
+  }
+  .offer__toggle .icon {
+    transition: none;
+  }
 }
