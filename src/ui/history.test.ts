@@ -169,6 +169,33 @@ describe('contenido corrupto', () => {
 
     expect(store.list()).toHaveLength(1);
   });
+
+  /**
+   * Lo que se lee de aqui termina en `innerHTML`. Un campo con HTML en vez del
+   * tipo esperado tiene que descartar la entrada, no llegar a la pagina.
+   */
+  it.each([
+    ['un modo que no existe', { mode: '<img src=x onerror=alert(1)>' }],
+    ['un nombre de proveedor que no es texto', { providerName: 42 }],
+    ['un total que no es finito', { totalUsd: null }],
+  ])('descarta una entrada con %s', (_caso, cheapest) => {
+    store.add(BASE);
+    const [valida] = JSON.parse(storage.getItem(HISTORY_KEY)!);
+    storage.setItem(
+      HISTORY_KEY,
+      JSON.stringify([{ ...valida, cheapest: { ...valida.cheapest, ...cheapest } }]),
+    );
+
+    expect(store.list()).toEqual([]);
+  });
+
+  it('descarta una entrada cuyo peso no es un numero', () => {
+    store.add(BASE);
+    const [valida] = JSON.parse(storage.getItem(HISTORY_KEY)!);
+    storage.setItem(HISTORY_KEY, JSON.stringify([{ ...valida, weightLb: '<b>' }]));
+
+    expect(store.list()).toEqual([]);
+  });
 });
 
 /**

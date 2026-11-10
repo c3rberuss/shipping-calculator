@@ -91,6 +91,23 @@ describe('persistencia', () => {
     expect(nueva.get('a')).toEqual({ total: 19.51 });
   });
 
+  /** Lo persistido se puede editar fuera de la app y termina en la pagina. */
+  it('descarta al rehidratar los valores que no pasan la validacion', () => {
+    cache.set('buena', { total: 1 });
+    cache.set('mala', { total: '<img src=x onerror=alert(1)>' as unknown as number });
+
+    const nueva = new QuoteCache<{ total: number }>(storage, {
+      ttlMs: TTL,
+      now: () => clock,
+      validate: (v): v is { total: number } =>
+        typeof v === 'object' &&
+        v !== null &&
+        typeof (v as { total: unknown }).total === 'number',
+    });
+    expect(nueva.get('buena')).toEqual({ total: 1 });
+    expect(nueva.get('mala')).toBeUndefined();
+  });
+
   it('limpia el almacenamiento al vaciarse', () => {
     cache.set('a', { total: 1 });
     cache.clear();

@@ -177,4 +177,5 @@ export async function quoteQuickboxFor(
 
 export { quoteQuickbox };
 export type { QuickboxQuote, QuoteQuickboxDeps } from './providers/quickbox.js';
+export { isQuickboxQuote } from './providers/quickbox.js';
 export { QuoteCache } from './quote-cache.js';

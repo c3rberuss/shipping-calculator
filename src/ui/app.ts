@@ -13,6 +13,7 @@ import {
 } from '../data/index.js';
 import {
   QuoteCache,
+  isQuickboxQuote,
   quoteAll,
   quoteQuickboxFor,
   sortOffers,
@@ -112,7 +113,10 @@ export function initApp(options: AppOptions = {}): AppHandle {
 
   const quickboxRates = options.quickboxRates ?? defaultQuickboxRates;
   const fetchImpl = options.fetchImpl === undefined ? undefined : options.fetchImpl;
-  const quickboxCache = new QuoteCache<QuickboxQuote>(storage, { now });
+  const quickboxCache = new QuoteCache<QuickboxQuote>(storage, {
+    now,
+    validate: isQuickboxQuote,
+  });
 
   let categoryId: string | null = null;
   let renderTimer: ReturnType<typeof setTimeout> | undefined;

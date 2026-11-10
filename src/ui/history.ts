@@ -59,17 +59,36 @@ export function entryId(input: {
   return `${input.weightLb}|${input.declaredValueUsd}|${input.categoryId ?? ''}`;
 }
 
+const MODES: ReadonlySet<unknown> = new Set<ShippingMode>(['aereo', 'maritimo']);
+
+const isFiniteNumber = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isFinite(v);
+
+const isNullableString = (v: unknown): v is string | null =>
+  v === null || typeof v === 'string';
+
+/**
+ * Valida cada campo que despues se pinta en la pagina.
+ *
+ * `localStorage` es entrada no confiable: lo puede escribir una extension, otra
+ * persona con acceso al equipo o un script inyectado que busque persistir.
+ * Un campo con la forma equivocada descarta la entrada entera.
+ */
 function isEntry(value: unknown): value is HistoryEntry {
   if (typeof value !== 'object' || value === null) return false;
   const e = value as Partial<HistoryEntry>;
   return (
     typeof e.id === 'string' &&
-    typeof e.weightLb === 'number' &&
-    typeof e.declaredValueUsd === 'number' &&
-    typeof e.savedAt === 'number' &&
+    isFiniteNumber(e.weightLb) &&
+    isFiniteNumber(e.declaredValueUsd) &&
+    isNullableString(e.categoryId) &&
+    isNullableString(e.categoryLabel) &&
+    isFiniteNumber(e.savedAt) &&
     typeof e.cheapest === 'object' &&
     e.cheapest !== null &&
-    typeof e.cheapest.totalUsd === 'number'
+    typeof e.cheapest.providerName === 'string' &&
+    MODES.has(e.cheapest.mode) &&
+    isFiniteNumber(e.cheapest.totalUsd)
   );
 }
 

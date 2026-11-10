@@ -28,10 +28,16 @@ interface CacheRecord<T> {
   storedAt: number;
 }
 
-export interface QuoteCacheOptions {
+export interface QuoteCacheOptions<T> {
   ttlMs?: number;
   max?: number;
   now?: () => number;
+  /**
+   * Comprueba la forma de cada valor al leerlo del almacenamiento. Lo que no
+   * pasa se descarta: `localStorage` es entrada no confiable y estos valores
+   * terminan en el HTML de la pagina.
+   */
+  validate?: (value: unknown) => value is T;
 }
 
 export class QuoteCache<T> {
@@ -40,12 +46,14 @@ export class QuoteCache<T> {
   private readonly ttlMs: number;
   private readonly max: number;
   private readonly now: () => number;
+  private readonly validate: ((value: unknown) => value is T) | undefined;
 
-  constructor(storage: Storage | null, options: QuoteCacheOptions = {}) {
+  constructor(storage: Storage | null, options: QuoteCacheOptions<T> = {}) {
     this.storage = storage;
     this.ttlMs = options.ttlMs ?? CACHE_TTL_MS;
     this.max = options.max ?? CACHE_MAX;
     this.now = options.now ?? (() => Date.now());
+    this.validate = options.validate;
     this.hydrate();
   }
 
@@ -115,7 +123,8 @@ export class QuoteCache<T> {
           record !== null &&
           typeof (record as CacheRecord<T>).storedAt === 'number' &&
           'value' in record &&
-          now - (record as CacheRecord<T>).storedAt < this.ttlMs
+          now - (record as CacheRecord<T>).storedAt < this.ttlMs &&
+          (!this.validate || this.validate((record as CacheRecord<T>).value))
         ) {
           this.memory.set(key, record as CacheRecord<T>);
         }

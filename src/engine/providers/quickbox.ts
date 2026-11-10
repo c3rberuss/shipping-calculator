@@ -115,6 +115,37 @@ function charges(list: unknown): QuickboxCharge[] {
   );
 }
 
+/**
+ * Comprueba que un valor tenga la forma que produce `parseQuickboxResponse`.
+ *
+ * Sirve para lo que vuelve del cache en `localStorage`: la respuesta en vivo
+ * ya pasa por el parser, pero lo guardado se puede editar fuera de la app.
+ */
+export function isQuickboxQuote(value: unknown): value is QuickboxQuote {
+  if (typeof value !== 'object' || value === null) return false;
+  const q = value as Record<string, unknown>;
+  const finite = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+  return (
+    finite(q.billableWeightLb) &&
+    finite(q.ratePerLbUsd) &&
+    finite(q.freightUsd) &&
+    finite(q.daiUsd) &&
+    finite(q.vatUsd) &&
+    finite(q.vatRate) &&
+    finite(q.taxesTotalUsd) &&
+    finite(q.totalUsd) &&
+    typeof q.arancelDescription === 'string' &&
+    Array.isArray(q.extraCharges) &&
+    q.extraCharges.every(
+      (c: unknown) =>
+        typeof c === 'object' &&
+        c !== null &&
+        typeof (c as ExtraCharge).label === 'string' &&
+        finite((c as ExtraCharge).amountUsd),
+    )
+  );
+}
+
 /** Normaliza la respuesta cruda de Quickbox. Lanza si no tiene la forma esperada. */
 export function parseQuickboxResponse(payload: unknown): QuickboxQuote {
   if (typeof payload !== 'object' || payload === null) {

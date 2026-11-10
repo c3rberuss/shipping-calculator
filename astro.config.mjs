@@ -14,4 +14,31 @@ export default defineConfig({
   base: '/',
   output: 'static',
   trailingSlash: 'ignore',
+
+  /*
+   * Content-Security-Policy. Astro calcula el hash de cada script y estilo que
+   * emite y escribe la politica en un <meta> de cada pagina, asi que no hace
+   * falta `unsafe-inline`. Si algo llegara a inyectar HTML, el navegador no
+   * ejecutaria su script.
+   *
+   * `connect-src` solo permite el propio sitio y la API de Quickbox, la unica
+   * consulta que sale del navegador (ver el pie de la pagina). Un cambio de
+   * dominio de esa API hay que reflejarlo aqui o la tarjeta dejara de cargar.
+   *
+   * GitHub Pages no permite cabeceras propias, y `frame-ancestors` no funciona
+   * desde un <meta>: la proteccion contra iframes queda fuera de alcance.
+   */
+  security: {
+    csp: {
+      directives: [
+        "default-src 'self'",
+        "connect-src 'self' https://node.qs.gt",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ],
+    },
+  },
 });

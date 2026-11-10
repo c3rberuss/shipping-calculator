@@ -4,6 +4,7 @@ import { quickboxRates } from '../../data/index.js';
 import type { QuickboxFetch } from './quickbox.js';
 import {
   breakEvenLb,
+  isQuickboxQuote,
   parseQuickboxResponse,
   quickboxCacheKey,
   quoteQuickbox,
@@ -176,6 +177,32 @@ describe('parseQuickboxResponse', () => {
     expect(q.totalUsd).toBe(10);
     expect(q.extraCharges).toEqual([]);
     expect(q.freightUsd).toBe(0);
+  });
+});
+
+/** Valida lo que vuelve del cache en `localStorage` antes de pintarlo. */
+describe('isQuickboxQuote', () => {
+  const valida = parseQuickboxResponse(RESPUESTA_REAL);
+
+  it('acepta lo que produce el parser', () => {
+    expect(isQuickboxQuote(valida)).toBe(true);
+    // Sobrevive al viaje por JSON, que es como se guarda.
+    expect(isQuickboxQuote(JSON.parse(JSON.stringify(valida)))).toBe(true);
+  });
+
+  it.each([
+    ['un peso con HTML', { billableWeightLb: '<img src=x onerror=alert(1)>' }],
+    ['un total no finito', { totalUsd: null }],
+    ['una descripcion que no es texto', { arancelDescription: 1 }],
+    ['cargos que no son arreglo', { extraCharges: 'x' }],
+    ['un cargo sin etiqueta de texto', { extraCharges: [{ label: 1, amountUsd: 1 }] }],
+  ])('rechaza %s', (_caso, cambio) => {
+    expect(isQuickboxQuote({ ...valida, ...cambio })).toBe(false);
+  });
+
+  it('rechaza lo que no es objeto', () => {
+    expect(isQuickboxQuote(null)).toBe(false);
+    expect(isQuickboxQuote('texto')).toBe(false);
   });
 });
 
